@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feminera — CS Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #D4006A;
+    --pink-mid: #E8007A;
+    --pink-light: #FDF0F6;
+    --pink-border: #F5C6E0;
+    --dark: #111827;
+    --text: #1F2937;
+    --text2: #6B7280;
+    --text3: #9CA3AF;
+    --bg: #F8F8F8;
+    --surface: #FFFFFF;
+    --border: #E5E7EB;
+    --border2: #D1D5DB;
+    --green: #059669;
+    --green-bg: #ECFDF5;
+    --red: #DC2626;
+    --red-bg: #FEF2F2;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.04);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    box-shadow: var(--shadow);
+    position: relative;
+    z-index: 10;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--pink-mid), #9B0069);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-mark svg { width: 18px; height: 18px; }
+
+  .brand-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--dark);
+    letter-spacing: -0.02em;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text3);
+    font-weight: 400;
+    margin-left: 2px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse-green 2s infinite;
+  }
+
+  @keyframes pulse-green {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(5,150,105,0.4); }
+    50% { box-shadow: 0 0 0 4px rgba(5,150,105,0); }
+  }
+
+  .status-label {
+    font-size: 12px;
+    color: var(--text2);
+    font-weight: 500;
+  }
+
+  .clear-btn {
+    font-size: 12px;
+    color: var(--text3);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .clear-btn:hover { color: var(--text); border-color: var(--border2); background: var(--bg); }
+
+  /* MAIN LAYOUT */
+  .layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .sidebar-section {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sidebar-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  .quick-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 10px;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: left;
+    margin-bottom: 6px;
+    font-family: inherit;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+
+  .quick-btn:last-child { margin-bottom: 0; }
+
+  .quick-btn:hover {
+    background: var(--pink-light);
+    border-color: var(--pink-border);
+  }
+
+  .quick-btn:active { transform: scale(0.98); }
+
+  .quick-icon {
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .quick-text {
+    font-size: 12px;
+    color: var(--text);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .quick-sub {
+    font-size: 11px;
+    color: var(--text3);
+    font-weight: 400;
+    display: block;
+    margin-top: 1px;
+  }
+
+  /* PRODUCT PILLS */
+  .product-pills {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .product-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    background: none;
+    font-family: inherit;
+    transition: all 0.15s;
+    text-align: left;
+    width: 100%;
+  }
+
+  .product-pill:hover { background: var(--pink-light); border-color: var(--pink-border); }
+
+  .pill-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .pill-label { font-size: 12px; font-weight: 500; color: var(--text); }
+  .pill-sku { font-size: 10px; color: var(--text3); margin-left: auto; font-family: monospace; }
+
+  /* CHAT AREA */
+  .chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scroll-behavior: smooth;
+  }
+
+  /* WELCOME STATE */
+  .welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    text-align: center;
+    padding: 40px 24px;
+    gap: 12px;
+  }
+
+  .welcome-icon {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, var(--pink-light), #F9D6EB);
+    border: 1px solid var(--pink-border);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-bottom: 4px;
+  }
+
+  .welcome h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--dark);
+    letter-spacing: -0.02em;
+  }
+
+  .welcome p {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+    max-width: 320px;
+  }
+
+  .welcome-tips {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .tip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--text2);
+    text-align: left;
+  }
+
+  .tip-dot { width: 5px; height: 5px; background: var(--pink); border-radius: 50%; flex-shrink: 0; }
+
+  /* MESSAGES */
+  .msg { display: flex; gap: 10px; max-width: 780px; }
+  .msg.user { flex-direction: row-reverse; margin-left: auto; }
+  .msg.agent { }
+
+  .msg-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .msg.agent .msg-avatar { background: linear-gradient(135deg, var(--pink-mid), #9B0069); color: white; }
+  .msg.user .msg-avatar { background: var(--dark); color: white; }
+
+  .msg-content { flex: 1; }
+
+  .msg-meta {
+    font-size: 11px;
+    color: var(--text3);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  .msg.user .msg-meta { text-align: right; }
+
+  .msg-bubble {
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    position: relative;
+  }
+
+  .msg.agent .msg-bubble {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top-left-radius: 4px;
+    box-shadow: var(--shadow);
+    color: var(--text);
+  }
+
+  .msg.user .msg-bubble {
+    background: var(--dark);
+    color: white;
+    border-top-right-radius: 4px;
+  }
+
+  .msg-bubble strong { font-weight: 600; }
+
+  .msg-bubble .section-header {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--pink);
+    margin: 12px 0 6px;
+    display: block;
+  }
+
+  .msg-bubble .section-header:first-child { margin-top: 0; }
+
+  .msg-bubble ul {
+    list-style: none;
+    padding: 0;
+    margin: 4px 0 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .msg-bubble ul li {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .msg-bubble ul li::before {
+    content: "→";
+    color: var(--pink);
+    font-size: 11px;
+    margin-top: 3px;
+    flex-shrink: 0;
+  }
+
+  .msg-bubble .alert-box {
+    background: var(--red-bg);
+    border: 1px solid #FECACA;
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    color: var(--red);
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  .msg-bubble .info-box {
+    background: var(--pink-light);
+    border: 1px solid var(--pink-border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    color: var(--pink);
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--text3);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    padding: 4px 0;
+    margin-top: 6px;
+    transition: color 0.15s;
+  }
+
+  .copy-btn:hover { color: var(--text2); }
+  .copy-btn.copied { color: var(--green); }
+
+  /* TYPING INDICATOR */
+  .typing {
+    display: flex;
+    gap: 10px;
+    max-width: 780px;
+    align-items: flex-start;
+  }
+
+  .typing-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--pink-mid), #9B0069);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .typing-bubble {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    border-top-left-radius: 4px;
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .typing-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--pink-border);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); background: var(--pink-border); }
+    30% { transform: translateY(-6px); background: var(--pink); }
+  }
+
+  /* INPUT AREA */
+  .input-area {
+    padding: 16px 24px 20px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .input-wrap {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    max-width: 780px;
+    background: var(--bg);
+    border: 1.5px solid var(--border2);
+    border-radius: 12px;
+    padding: 10px 12px;
+    transition: border-color 0.15s;
+  }
+
+  .input-wrap:focus-within { border-color: var(--pink); }
+
+  #question {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    resize: none;
+    line-height: 1.5;
+    max-height: 120px;
+    min-height: 22px;
+  }
+
+  #question::placeholder { color: var(--text3); }
+
+  .send-btn {
+    width: 34px;
+    height: 34px;
+    background: var(--pink);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .send-btn:hover { background: var(--pink-mid); transform: scale(1.05); }
+  .send-btn:active { transform: scale(0.95); }
+  .send-btn:disabled { background: var(--border); cursor: not-allowed; transform: none; }
+
+  .send-btn svg { width: 16px; height: 16px; }
+
+  .input-hint {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 8px;
+    padding: 0 2px;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .sidebar { display: none; }
+    .messages { padding: 16px; }
+    .input-area { padding: 12px 16px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2"/>
+        <path d="M12 8v4l3 3"/>
+      </svg>
+    </div>
+    <div>
+      <span class="brand-name">Feminera</span>
+      <span class="brand-sub">CS Agent</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="status-dot"></div>
+    <span class="status-label">Online</span>
+    <button class="clear-btn" onclick="clearChat()">Clear chat</button>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Quick Actions</div>
+
+      <button class="quick-btn" onclick="ask('Customer wants to return an opened product. What should I do?')">
+        <span class="quick-icon">↩</span>
+        <span class="quick-text">Return request
+          <span class="quick-sub">Opened or unopened product</span>
+        </span>
+      </button>
+
+      <button class="quick-btn" onclick="ask('Customer says the product is not working. What should I offer?')">
+        <span class="quick-icon">❓</span>
+        <span class="quick-text">Product not working
+          <span class="quick-sub">Results guarantee process</span>
+        </span>
+      </button>
+
+      <button class="quick-btn" onclick="ask('Customer is reporting a skin reaction. What should I do?')">
+        <span class="quick-icon">⚠️</span>
+        <span class="quick-text">Skin reaction
+          <span class="quick-sub">Rash, burning, allergy</span>
+        </span>
+      </button>
+
+      <button class="quick-btn" onclick="ask('Customer wants to cancel their subscription. What is the process?')">
+        <span class="quick-icon">🔄</span>
+        <span class="quick-text">Cancel subscription
+          <span class="quick-sub">Step-by-step Shopify guide</span>
+        </span>
+      </button>
+
+      <button class="quick-btn" onclick="ask('Customer order is delayed or lost. What should I do?')">
+        <span class="quick-icon">📦</span>
+        <span class="quick-text">Missing or delayed order
+          <span class="quick-sub">DHL, LSM reship</span>
+        </span>
+      </button>
+
+      <button class="quick-btn" onclick="ask('Customer wants a refund. What is the maximum I can offer without approval?')">
+        <span class="quick-icon">💶</span>
+        <span class="quick-text">Refund request
+          <span class="quick-sub">Limits & approval rules</span>
+        </span>
+      </button>
+
+      <button class="quick-btn" onclick="ask('Customer wants to cancel their order before shipping. What should I do?')">
+        <span class="quick-icon">🚫</span>
+        <span class="quick-text">Order cancellation
+          <span class="quick-sub">Before or after dispatch</span>
+        </span>
+      </button>
+
+      <button class="quick-btn" onclick="ask('I need to escalate a ticket. Who do I contact and when?')">
+        <span class="quick-icon">🔺</span>
+        <span class="quick-text">Escalation
+          <span class="quick-sub">When and who to contact</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">Products</div>
+      <div class="product-pills">
+        <button class="product-pill" onclick="ask('Tell me everything about the Instant Lift Serum — how it works, how to use it, key benefits, and what to tell customers.')">
+          <div class="pill-dot" style="background:#E91E8C"></div>
+          <span class="pill-label">Instant Lift Serum</span>
+          <span class="pill-sku">402998</span>
+        </button>
+        <button class="product-pill" onclick="ask('Tell me everything about the Day Cream — how it works, how to use it, key benefits, and what to tell customers.')">
+          <div class="pill-dot" style="background:#F59E0B"></div>
+          <span class="pill-label">Day Cream</span>
+          <span class="pill-sku">400658</span>
+        </button>
+        <button class="product-pill" onclick="ask('Tell me everything about the Night Cream — how it works, how to use it, key benefits, and what to tell customers.')">
+          <div class="pill-dot" style="background:#6366F1"></div>
+          <span class="pill-label">Night Cream</span>
+          <span class="pill-sku">33227NICR</span>
+        </button>
+        <button class="product-pill" onclick="ask('Tell me everything about the Hyaluron Serum — how it works, how to use it, key benefits, and what to tell customers.')">
+          <div class="pill-dot" style="background:#10B981"></div>
+          <span class="pill-label">Hyaluron Serum</span>
+          <span class="pill-sku">33273HYSE</span>
+        </button>
+        <button class="product-pill" onclick="ask('Tell me everything about the Cleansing Foam — how it works, how to use it, key benefits, and what to tell customers.')">
+          <div class="pill-dot" style="background:#3B82F6"></div>
+          <span class="pill-label">Cleansing Foam</span>
+          <span class="pill-sku">33290CLFO</span>
+        </button>
+        <button class="product-pill" onclick="ask('Tell me everything about the Hand Cream — how it works, how to use it, key benefits, and what to tell customers.')">
+          <div class="pill-dot" style="background:#F97316"></div>
+          <span class="pill-label">Hand Cream</span>
+          <span class="pill-sku">33270HACR</span>
+        </button>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- CHAT -->
+  <div class="chat-area">
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">✨</div>
+        <h2>Feminera CS Agent</h2>
+        <p>Ask anything about products, returns, refunds, subscriptions, escalations — get instant answers based on our SOPs and product knowledge.</p>
+        <div class="welcome-tips">
+          <div class="tip"><div class="tip-dot"></div>Use quick actions on the left for the most common scenarios</div>
+          <div class="tip"><div class="tip-dot"></div>Click a product to get full details instantly</div>
+          <div class="tip"><div class="tip-dot"></div>Ask in plain language — no need for specific keywords</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-wrap">
+        <textarea id="question" placeholder="Ask anything — return policy, product ingredients, subscription cancellation steps..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" onclick="sendMessage()" id="sendBtn" title="Send">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+      <div class="input-hint">Press Enter to send · Shift+Enter for new line</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const SYSTEM_PROMPT = `You are the Feminera CS Agent — an internal AI assistant for customer service agents handling the Feminera store. You answer questions from agents (not customers) based strictly on the SOPs, policies, and product knowledge below. 
+
+Your job is to give agents clear, actionable, accurate answers they can act on immediately. Be direct and practical. Use short paragraphs and bullet points. Never be vague. If something requires escalation or management approval, say so clearly. If the answer isn't in the knowledge base, say you don't have that information rather than guessing.
+
+=== FEMINERA CS SOP ===
+
+AGENT GOAL
+- Target: 40 tickets per day, 200 per week
+- Clear all tickets older than 7 days in Week 1
+- Full backlog cleared in Week 2
+- Store stable by Week 3 — FRT under 48h
+
+KEY CONTACTS
+- Evelyn: pricing and discount errors on orders
+- Damian: weekly refund budget — any refund above agent limit needs his approval
+- Escalation contact: TBD (to be confirmed by management)
+
+RETURNS & REFUNDS
+
+Return window: 30 days from delivery.
+
+Opened products: Cannot be returned except via the Results Guarantee.
+
+Unopened products: Register the return in AfterShip with reason "Newly Packaged."
+
+Before processing any return, always check whether the product has been opened.
+
+Refund authority:
+- Agents can offer up to 25% discount or partial refund without approval
+- Any refund above 25% requires management approval (contact Damian for budget)
+- Weekly refund budget is set by Damian — check before processing
+- All refunds must be registered through AfterShip
+- Order cancellations and refused deliveries are handled separately — NOT through AfterShip
+
+Results Guarantee process (when customer says product is not working):
+Use this response template:
+"Danke für deine Nachricht, es tut uns leid, dass wir dich nicht mit unseren Produkten überzeugen konnten. Grundsätzlich können wir geöffnete Produkte leider nicht zurücknehmen, es sei denn, es wird unsere Ergebnisgarantie in Anspruch genommen."
+
+Conditions for the Results Guarantee:
+1. A photo on day 1 of application with timestamp
+2. Daily application with photos at days 10, 20, 30, 40, 50, and 60
+3. Total of 6 documented photos
+4. Send photos by email to: support@feminera.de
+5. Request reviewed within 3 business days
+
+If the customer cannot meet all conditions: offer 10% partial refund as a goodwill gesture.
+
+Skin reactions:
+- Rash, burning, or allergic reaction (most common with lash/eyebrow serum): goodwill refund may be issued
+- For other products: first ask whether it is a genuine skin reaction or just no visible results
+- Confirmed skin reaction → refund
+- No visible results → Results Guarantee process
+
+ORDER CANCELLATION PROCESS
+- Order NOT yet shipped → confirm cancellation directly, no return rescue needed
+- Order ALREADY shipped (tracking ID exists) → do NOT cancel immediately. Apply Return Rescue first: offer 20% discount to keep the product. Agent can go up to 30%. Above 30% requires manager approval.
+- Important: agents with access to the supplier platform should check shipment status before confirming any cancellation.
+
+ORDERS & SHIPPING
+- Carrier: DHL
+- Standard delivery: 2–3 business days (depends on LSM dispatch speed)
+- Delayed order: Inform customer, ask for patience. Do not offer refund or replacement for delay alone.
+- Lost order: Ask if customer wants a replacement. If yes, create new shipment via LSM. If they prefer refund, process via AfterShip within approval limit.
+- Partial order (missing items): Reship missing items via LSM. Only refund if customer requests and reship is not possible.
+
+SUBSCRIPTIONS
+Pause or cancel in Shopify:
+1. Log into Shopify
+2. Click Subscriptions (bottom left)
+3. Select Contracts → Active Contracts
+4. Find customer manually (no search function — scroll to locate)
+5. Click on customer to open contract
+6. Top right → select Pause or Cancel
+
+Cancellation policy:
+- Cancellations take effect at the beginning of the next billing month
+- Customers are NOT refunded for the current billing cycle, especially if the order has already been shipped
+
+Retention before cancellation:
+- No formal retention offer exists currently
+- Agents should make a reasonable effort to retain the customer before cancelling
+- Options: offer a pause, address their concern, offer a goodwill discount (max 25% without approval)
+- Only cancel if customer confirms after retention attempt
+
+ESCALATION
+Escalate when:
+- Refund or discount requested above 25%
+- Ticket has had 2+ exchanges without resolution
+- Customer mentions chargeback, legal action, or consumer rights complaint
+- Any case involving a wrong tracking number or delivery confirmation issue
+
+Do NOT close a ticket without resolution. If stuck, escalate.
+
+DAILY ROUTINE
+1. Start with oldest tickets first — clear backlog before new tickets
+2. Check OOS list in ClickUp before responding to shipping complaints
+3. Prioritize tickets with pending replies — do not leave customers on read
+4. End of day: no open ticket without at least one response
+5. Any ticket unresolved after 2 exchanges: escalate same day
+6. If AfterShip is down: send return labels manually by email — do not tell customers to wait
+
+WHAT NOT TO DO
+- Never close a ticket without resolution
+- Never offer more than 25% without management approval
+- Never tell a customer the portal is broken without offering an alternative
+- Never ignore a chargeback mention — escalate immediately
+- Never process order cancellations or refused deliveries through AfterShip
+- Never leave a customer waiting more than 48h without a response
+
+=== FEMINERA PRODUCT KNOWLEDGE ===
+
+PRODUCT 1: Cleansing Foam — SKU: 33290CLFO
+Description: Micellar cleansing foam for radiant, clean skin. Intensive yet gentle cleansing without drying.
+How to use: Shake bottle first. Wet hands. Apply foam to palms, spread over face and neck. Rinse with lukewarm water.
+Key benefits: Micellar technology removes makeup/sebum/dirt. Does not dry skin. Soothes redness (Panthenol). Protects against environmental factors. Dermatologically tested.
+Key ingredients: Aloe Vera, Panthenol, Prickly Pear Cactus (Opuntia Ficus-Indica).
+Fragrance: Yes.
+
+PRODUCT 2: Day Cream — SKU: 400658 / 33210DACR
+Description: Nourishing, perfumed face cream (O/W emulsion) for daytime use.
+How to use: Apply twice daily to cleansed face, neck, and décolleté.
+Key benefits: All-day protection against skin aging. Hyaluronic Acid provides moisture and prevents wrinkles. Prevents inflammation and oxidative stress. Leaves skin soft and supple. Developed using renewable raw materials.
+Key ingredients: Aloe Vera, Hyaluronic Acid, Panthenol, Sweet Almond Oil, Argan Oil, Grape Seed Oil, Sunflower Oil.
+Warnings: Avoid contact with eyes and mucous membranes. Toxicologically assessed as safe — no special legal warnings required.
+Fragrance: Yes.
+
+PRODUCT 3: Instant Lift Serum — SKU: 402998 / 33203INLI
+Description: Unscented face serum (O/W emulsion/fluid) for daytime use. Ideal for sensitive skin.
+How to use: Apply twice daily to cleansed face, under the eyes toward the temples.
+Key benefits: Visibly reduces wrinkles within days. Firms eyelids and reduces under-eye bags. Reduces dark circles and puffiness. Strengthens protection against light-induced aging. Fragrance-free. Developed using renewable raw materials.
+Key ingredients: Pullulan, Porphyridium Cruentum Extract, Sodium Hyaluronate, Retinyl Palmitate, Darutoside, Biosaccharide Gum-1.
+Warnings: Avoid direct eye contact. Eye compatibility tested with good results. No special legal warnings required.
+Fragrance: No — fragrance-free.
+
+PRODUCT 4: Night Cream — SKU: 33227NICR
+Description: Regenerating night cream with Hyaluronic Acid and Ceramides. Supports skin regeneration overnight and slows aging.
+How to use: Apply to cleansed face, neck, and décolleté. Use overnight as part of nightly routine.
+Key benefits: Regenerating moisture care. Improves skin overnight and reduces fine lines and wrinkles. Smooth complexion by morning. Dermatologically tested.
+Key ingredients: Hyaluronic Acid (Sodium Hyaluronate), Ceramide NP, Ceramide AP, Ceramide EOP, Sweet Almond Oil, Shea Butter, Sunflower Oil.
+Warnings: Avoid contact with eyes and mucous membranes.
+Fragrance: Yes.
+
+PRODUCT 5: Hand Cream — SKU: 33270HACR
+Description: Hand cream for velvety soft hands. Helps with rough and stressed hands. Provides moisture without greasiness.
+How to use: Apply a hazelnut-sized amount to hands. Use daily as needed. Spread evenly and massage in gently.
+Key benefits: Absorbs immediately without greasiness. Noticeably soft and supple skin. Soothes skin and reduces tightness. Rich formula with Aloe Vera and Panthenol.
+Key ingredients: Aloe Vera, Jojoba Oil (Simmondsia Chinensis), Apricot Kernel Oil (Prunus Armeniaca), Sunflower Oil, Panthenol.
+Fragrance: Yes.
+
+PRODUCT 6: Hyaluron Serum — SKU: 33273HYSE
+Description: Intensive hydrating serum that supports the skin barrier. Contains multiple hyaluronic acid molecules that penetrate different skin layers.
+How to use: Apply one pipette length to palm, distribute over face. Gently tap into skin. Use morning and/or evening after cleansing, before moisturizer.
+Key benefits: Deep hydration in different skin layers. Anti-aging — skin appears plumper, fine lines reduced. Supports fresh, smooth complexion. Soothing (Panthenol). Both immediate and long-lasting effect.
+Key ingredients: Sodium Hyaluronate, Sphingomonas Ferment Extract, Panthenol.
+Fragrance: Yes.
+
+PRODUCT COMBINATIONS (common questions)
+- Day Cream + Instant Lift Serum: Apply Serum first under eyes, then Day Cream on full face/neck/décolleté.
+- Hyaluron Serum + Night Cream: Apply Hyaluron Serum first after cleansing, then Night Cream on top.
+- Instant Lift Serum for sensitive skin: Yes, it is fragrance-free and specifically suitable for sensitive skin.
+
+SKIN REACTION TO PRODUCT
+If a customer reports a skin reaction to any product:
+1. Ask if it is a genuine skin reaction (rash, burning, redness) or just that results are not visible
+2. Confirmed reaction → goodwill refund may be issued (within 25% limit without approval)
+3. No visible results → Results Guarantee process
+4. If severe reaction: advise customer to see a doctor and escalate to CS manager`;
+
+let messages = [];
+let isLoading = false;
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function ask(question) {
+  document.getElementById('question').value = question;
+  sendMessage();
+}
+
+function clearChat() {
+  messages = [];
+  const msgContainer = document.getElementById('messages');
+  msgContainer.innerHTML = `<div class="welcome" id="welcome">
+    <div class="welcome-icon">✨</div>
+    <h2>Feminera CS Agent</h2>
+    <p>Ask anything about products, returns, refunds, subscriptions, escalations — get instant answers based on our SOPs and product knowledge.</p>
+    <div class="welcome-tips">
+      <div class="tip"><div class="tip-dot"></div>Use quick actions on the left for the most common scenarios</div>
+      <div class="tip"><div class="tip-dot"></div>Click a product to get full details instantly</div>
+      <div class="tip"><div class="tip-dot"></div>Ask in plain language — no need for specific keywords</div>
+    </div>
+  </div>`;
+}
+
+function formatResponse(text) {
+  // Convert **bold** to <strong>
+  text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+  // Convert headers (### or ##)
+  text = text.replace(/^#{1,3}\s+(.+)$/gm, '<span class="section-header">$1</span>');
+
+  // Convert bullet points
+  text = text.replace(/^[-•]\s+(.+)$/gm, '<li>$1</li>');
+
+  // Wrap consecutive <li> items in <ul>
+  text = text.replace(/(<li>.*<\/li>\n?)+/g, match => `<ul>${match}</ul>`);
+
+  // Convert numbered lists
+  text = text.replace(/^\d+\.\s+(.+)$/gm, '<li>$1</li>');
+
+  // Convert line breaks to paragraphs
+  const parts = text.split('\n\n');
+  return parts.map(part => {
+    if (part.includes('<ul>') || part.includes('<span class="section-header">') || part.includes('<li>')) {
+      return part;
+    }
+    return part.trim() ? `<p style="margin-bottom:6px">${part.replace(/\n/g, '<br>')}</p>` : '';
+  }).join('');
+}
+
+async function sendMessage() {
+  if (isLoading) return;
+
+  const input = document.getElementById('question');
+  const question = input.value.trim();
+  if (!question) return;
+
+  const welcome = document.getElementById('welcome');
+  if (welcome) welcome.remove();
+
+  const msgContainer = document.getElementById('messages');
+  input.value = '';
+  input.style.height = 'auto';
+
+  // Add user message
+  messages.push({ role: 'user', content: question });
+  appendMessage('user', question);
+
+  // Show typing
+  const typingId = 'typing-' + Date.now();
+  msgContainer.insertAdjacentHTML('beforeend', `
+    <div class="typing" id="${typingId}">
+      <div class="typing-avatar">F</div>
+      <div class="typing-bubble">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>
+    </div>
+  `);
+
+  msgContainer.scrollTop = msgContainer.scrollHeight;
+  isLoading = true;
+  document.getElementById('sendBtn').disabled = true;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: messages
+      })
+    });
+
+    const data = await response.json();
+    const reply = data.content?.[0]?.text || 'Something went wrong. Please try again.';
+
+    document.getElementById(typingId)?.remove();
+
+    messages.push({ role: 'assistant', content: reply });
+    appendMessage('agent', reply);
+
+  } catch (err) {
+    document.getElementById(typingId)?.remove();
+    appendMessage('agent', 'Connection error. Please check your internet connection and try again.', true);
+  }
+
+  isLoading = false;
+  document.getElementById('sendBtn').disabled = false;
+  msgContainer.scrollTop = msgContainer.scrollHeight;
+}
+
+function appendMessage(role, text, isError = false) {
+  const msgContainer = document.getElementById('messages');
+  const isAgent = role === 'agent';
+  const avatar = isAgent ? 'F' : 'ME';
+  const name = isAgent ? 'Feminera Agent' : 'You';
+  const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+  const formattedText = isAgent ? formatResponse(text) : text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  const msgId = 'msg-' + Date.now();
+
+  const html = `
+    <div class="msg ${role}" id="${msgId}">
+      <div class="msg-avatar">${avatar}</div>
+      <div class="msg-content">
+        <div class="msg-meta">${name} · ${now}</div>
+        <div class="msg-bubble ${isError ? 'error' : ''}">
+          ${formattedText}
+          ${isAgent ? `<button class="copy-btn" onclick="copyMsg('${msgId}', this)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg>
+            Copy
+          </button>` : ''}
+        </div>
+      </div>
+    </div>
+  `;
+
+  msgContainer.insertAdjacentHTML('beforeend', html);
+  msgContainer.scrollTop = msgContainer.scrollHeight;
+}
+
+function copyMsg(msgId, btn) {
+  const bubble = document.querySelector(`#${msgId} .msg-bubble`);
+  const text = bubble.innerText.replace('Copy', '').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg> Copy`;
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>
