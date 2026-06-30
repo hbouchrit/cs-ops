@@ -17,6 +17,16 @@
   --pink:#E8007A;
   --mono:'JetBrains Mono',monospace;
 }
+body.light {
+  --bg:#F4F6FA;--surface:#FFFFFF;--surface2:#EEF1F6;--border:#DDE3EC;--border2:#C7D0DC;
+  --text:#1A2330;--text2:#56657A;--text3:#8A97A8;
+  --red:#D12020;--red-dim:#FBE9E9;--red-border:#F0C0C0;
+  --orange:#C46A00;--orange-dim:#FCF0E0;--orange-border:#F0D8B0;
+  --yellow:#9A7A00;--yellow-dim:#FBF6E0;--yellow-border:#EFE4B0;
+  --green:#108048;--green-dim:#E6F6EC;--green-border:#BEE6CC;
+  --blue:#2070E0;--blue-dim:#E8F0FC;--blue-border:#C4DAF6;
+  --pink:#C8006A;
+}
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden;font-size:13px;}
 
@@ -155,7 +165,10 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);heigh
     <div class="brand-dot"></div>
     <span class="brand-name">Internet Up — CX Operations</span>
   </div>
-  <span class="header-date">June 23, 2026</span>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span class="header-date">June 30, 2026</span>
+    <button class="clear-btn" id="themeBtn" onclick="toggleTheme()" title="Switch theme">🌙 Dark</button>
+  </div>
 </div>
 
 <div class="layout">
@@ -167,11 +180,11 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);heigh
       </div>
       <div id="store-list">
         <div class="store-item" onclick="selectStore('feminera')" id="nav-feminera"><div class="store-dot" style="background:#FF6EB4"></div><span class="store-name">Feminera</span><span class="store-pill pill-red">CRIT</span></div>
-        <div class="store-item" onclick="selectStore('hisleep')" id="nav-hisleep"><div class="store-dot" style="background:#FF4040"></div><span class="store-name">Hisleep</span><span class="store-pill pill-red">CRIT</span></div>
         <div class="store-item" onclick="selectStore('snapbuy-uk')" id="nav-snapbuy-uk"><div class="store-dot" style="background:#FF8C00"></div><span class="store-name">Snapbuy UK</span><span class="store-pill pill-orange">HIGH</span></div>
         <div class="store-item" onclick="selectStore('snapbuy-usa')" id="nav-snapbuy-usa"><div class="store-dot" style="background:#FF8C00"></div><span class="store-name">Snapbuy USA</span><span class="store-pill pill-orange">HIGH</span></div>
         <div class="store-item" onclick="selectStore('snapbuy-eu')" id="nav-snapbuy-eu"><div class="store-dot" style="background:#F0C040"></div><span class="store-name">Snapbuy EU</span><span class="store-pill pill-yellow">CAUT</span></div>
         <div class="store-item" onclick="selectStore('miwa')" id="nav-miwa"><div class="store-dot" style="background:#F0C040"></div><span class="store-name">Miwa</span><span class="store-pill pill-yellow">CAUT</span></div>
+        <div class="store-item" onclick="selectStore('snapbuy-2')" id="nav-snapbuy-2"><div class="store-dot" style="background:#30D080"></div><span class="store-name">Snapbuy 2</span><span class="store-pill pill-green" style="background:var(--green-dim);color:var(--green);border:1px solid var(--green-border)">PROD</span></div>
       </div>
       <div class="divider" style="margin:10px 0 0"></div>
       <div class="panel-section"><span class="section-label">Quick Actions</span></div>
@@ -230,7 +243,7 @@ function getPassword() {
   return pw;
 }
 
-const SYSTEM_PROMPT = `You are the Internet Up CX Operations assistant. Help the CS team discuss and resolve issues across 6 stores: Feminera, Hisleep, Snapbuy UK, Snapbuy USA, Snapbuy EU, and Miwa. Be direct, concise, and actionable.
+const SYSTEM_PROMPT = `You are the Internet Up CX Operations assistant. Help the CS team discuss and resolve issues across these stores: Feminera, Snapbuy UK, Snapbuy USA, Snapbuy EU, Miwa, and Snapbuy 2 (product knowledge base). Be direct, concise, and actionable.
 
 CURRENT SITUATION (June 2026):
 - All stores: 0% automation, total 2-week financial exposure €170K+
@@ -255,14 +268,6 @@ FEMINERA (June 17-23, latest):
 - Subscriptions: cancel effective next month, no refund for current cycle
 - Products: Cleansing Foam, Day Cream, Instant Lift Serum, Night Cream, Hand Cream, Hyaluron Serum + 2 new sun products
 
-HISLEEP:
-- 50.8% avg CB rate, peaked at 100% on June 16 - account suspension imminent
-- 74 Shopify chargebacks in 2 weeks, €26,429 exposure
-- 113 PayPal cases, $40,298 exposure, 47 urgent awaiting response NOW
-- FRT 1mo 18d - effectively unmanned
-- Dejan assigned to dispute resolution, Ribecco managing CS via separate email system
-- Upsell allowed on fulfilled orders within permitted windows, marketing opt-in only
-
 SNAPBUY UK:
 - CSAT 1.0 - lowest of all stores
 - 14.5% avg CB rate, peaked at 28.6% - €2,162 exposure
@@ -270,12 +275,15 @@ SNAPBUY UK:
 - Fagr Ahmed Samy action plan active until end of June
 - Ticket volume dropped 61% (284 to 111) - customers going straight to chargebacks
 
-SNAPBUY USA:
-- FRT 12d 19h - getting WORSE (was 10d 1h)
-- CSAT 2.83 (slight improvement)
-- 70 Shopify chargebacks, €16,058 exposure, avg 3.4% CB rate
-- Jomareen Dibdib coaching in progress - 4 case studies shared with Audrius
-- Pattern: tickets closed without resolution, copy-paste responses, customers ignored for days
+SNAPBUY USA (June 24-30, latest):
+- Closed tickets: 345 (down from 455 prior period)
+- Created tickets: 350 - net roughly flat
+- FRT 4d 11h - IMPROVED sharply (was 7d 11m)
+- CSAT 3.0 (down from 3.5)
+- 0% automation
+- Jomareen Dibdib closed 340 of 345 tickets - effectively the only active agent, a single point of failure; Muhammad Ibrahim closed 1
+- Chargebacks: not included in this week's export. Last known (June 2-16): 70 Shopify CBs, €16,058 exposure, 3.4% avg rate. Confirm current CB status separately.
+- Watch: Jomareen coaching history - pattern of closing without resolving and copy-paste responses; high output now but verify quality given CSAT dip
 
 SNAPBUY EU:
 - Largest store - backlog growing +1,052 tickets per 2 weeks (7,062 created vs 6,010 closed)
@@ -293,9 +301,8 @@ MIWA:
 
 CHARGEBACK DATA (all stores, June 2-16):
 - Total Shopify exposure: €51,045
-- PayPal all stores (excl Hisleep) 2w: €79,561, 119 urgent cases
-- PayPal Hisleep 2w: $40,298, 47 urgent cases
-- PayPal 90-day win rate: 27.4% (all stores), 45.5% (Hisleep)
+- PayPal all stores 2w: €79,561, 119 urgent cases
+- PayPal 90-day win rate: 27.4% (all stores)
 
 AGENT PERFORMANCE (June 2-16):
 - Mahmoud Husaam (Audrius): 2,406 closed/14 days across EU+Miwa, CSAT 3.50 - BEST performer but overloaded
@@ -312,7 +319,6 @@ TOOLS & PROCESSES:
 - AfterShip returns: customer submits themselves, agent unlocks if needed
 - Declaration of Loss required if tracking shows delivered but customer claims not received
 - Webkul not used for Feminera - use Shopify
-- HST orders = Hisleep, Feminera agents have no access
 
 FEMINERA PRODUCT KNOWLEDGE:
 
@@ -383,9 +389,101 @@ SKIN REACTIONS:
 - No visible results: apply Results Guarantee process
 - Severe reaction: advise customer to see a doctor, escalate to CS manager via Feminera Slack channel`;
 
+const SHARED_RETURNS = `
+RETURNS & RETURN RESCUE (applies to ALL stores):
+- Return Rescue: if the order has NOT shipped, cancel directly. If it HAS shipped, offer a 20% discount to keep it (up to 30% maximum; anything above 30% needs approval).
+- Refund via AfterShip: the order must be marked delivered first, then the refund button appears.
+- AfterShip returns: the customer submits the return themselves via the portal; the agent unlocks it if needed.
+- Declaration of Loss is required if tracking shows delivered but the customer claims non-receipt.
+- Return window: 30 days. Customer initiates via the returns portal themselves.
+- During any return inspection of a physical product, verify ALL listed box components are present, clean, and undamaged before processing a refund, return label, or warranty replacement. Missing cables or adapters can render a unit unsellable.`;
+
+const SNAPBUY2_KB = `
+SNAPBUY 2 — PRODUCT KNOWLEDGE BASE (select this store for full product detail)
+This is a separate store. All products are EU / snapbuy.org. When an agent asks for the vendor or seller of a SKU, give ONLY the vendor name, after-sales email, and shop link.
+
+VENDOR / AFTER-SALES CONTACTS BY SKU:
+- Shaver (all variants AM-EU-RER/3DP, AM-EU-RER-QHS, AM-EU-RER-ZS, AM-EU-RER-LS, heads AM-FK-DT): Vendor Hank — hankdai26@hotmail.com — https://snapbuy.org/pages/electric-razor
+- Soundbar Pro S2 (210730-LDS-210): Vendor Leadsign, contact Vivian Luo — desnapbuy@aliyun.com — https://snapbuy.org/products/soundbar-pro-s2-for-tv-pc-laptop-home-cinema-with-bluetooth-5-0-streaming-subwoofer-surround-sound
+- Soundbar + Subwoofer Atmos (ATS21): Vendor Leadsign, contact Vivian Luo — desnapbuy@aliyun.com — https://snapbuy.org/products/dolby-atmos-soundbar-with-subwoofer
+- Vacuum P11 Ultra (8804440502) and spare parts (8740160901, 8744051701, 8744050201, 8744050101): Vendor Prosenic, contact Shayne Fang — fangxf@proscenic.cn — https://snapbuy.org/products/cordless-vacuum-cleaner-p-ultra
+- Tablet P10 Pro (FBAEUP10-A523): Vendor Mona, contact Mona Kelle — help@wainyok.com — https://snapbuy.org/products/performance-tablet
+- Tablet Prism Pro K8 (K8-Gray, K8-Purple): Vendor Mona, contact Mona Kelle — help@wainyok.com — https://snapbuy.org/products/tablet-prism-pro-android-14-tablet-11-inch
+- Micro SD 32GB (Snap-MicroSD-32): Vendor Justin — snapbuy.ssitech@gmail.com — https://snapbuy.org/products/micro-sd-karte-32-gb
+- Air Cooler (Snap-Fan-Plg-Grey, Snap-Fan-Rec-Grey, Snap-Fan-Plg-Black, Snap-Fan-Rec-Black): Vendor Justin — snapbuy.ssitech@gmail.com — https://snapbuy.org/products/portable-mini-air-cooler-with-mist
+
+==== CATEGORY: SHAVER ====
+PRODUCT: Men's Electric Razor (Model FK-375) — Vendor Hank
+Variants/SKUs: Blue AM-EU-RER/3DP, Black AM-EU-RER-QHS, Purple AM-EU-RER-ZS, Green AM-EU-RER-LS. Replacement Shaver Heads AM-FK-DT (sold separately as spare part).
+What it is: Rechargeable rotary electric shaver with 4D floating heads for wet and dry facial grooming. IPX7 waterproof (shower-safe). Daily home use and travel.
+KEY CS NOTES: Power adapter is NOT included — shaver charges via USB cable only, customer uses own 5V/1A USB adapter. Fast chargers over 5V/2A must NOT be used (can damage battery). Travel Case is only included if the customer purchased the Travel Case upsell — warehouse holds two separate items (with case / without case); if a customer says the case is missing, check whether the upsell was ordered.
+Top features: 4D floating heads 360 rotatable; IPX7 fully submersible; intelligent LCD display (battery/usage time, charging reminder, cleaning reminder, travel lock); integrated pop-up trimmer.
+What's in the box: Main shaver unit (FK-375) x1; replacement shaving heads x3; protective cap x1; cleaning brush x1; USB charging cable x1; Travel Case only with upsell. NOT included: power adapter, AAA n/a.
+Tech specs: Model FK-375; 3.7V Li-Ion; rated 5W; charge ~1.5h full; usage 99-120 min per charge; quick charge 5 min = one shave; input 5V/1A standard USB; supports 110-240V 50/60Hz worldwide; IPX7; working temp 5-35C. Charging port: manual says USB, website mentions USB-C — verify with vendor.
+Troubleshooting: Won't turn on -> Travel Lock may be engaged; press and hold ON/OFF 3 seconds to unlock (LCD lock indicator turns off); if still dead, charge 1.5h with 5V/1A. Won't charge -> likely a fast charger (over 5V/2A); use standard phone charger or PC USB; do not charge over 24h continuously. Pulls hair / doesn't cut clean -> pressing too hard; use gentle circular motions; if persists, heads may need replacement (every 6-12 months, SKU AM-FK-DT). Cleaning -> IPX7; pop open head with release button, rinse under warm running water; never wipe blades with towel/tissue; use cleaning brush. Travel lock: off-state long press 3s to lock, long press 3s again to unlock. International use: yes, 110-240V with suitable USB adapter. Recommend replacement heads proactively after several months when cutting performance drops.
+
+==== CATEGORY: SOUNDBAR ====
+PRODUCT: Soundbar Pro S2 (Model LDS-210, SKU 210730-LDS-210) — Vendor Leadsign (contact Vivian Luo, desnapbuy@aliyun.com)
+What it is: 2.1 channel 100W home theater soundbar (90W RMS) via 2 tweeters + 4 built-in subwoofers + 2 bass air tubes. Metallic grey, 94 cm, sits under TV or wall-mounted.
+KEY CS NOTES: HDMI, Optical, and Coaxial cables are NOT included. Remote needs 2x AAA batteries — also NOT included (common "remote defective out of box" complaint). Bluetooth pairing name is "DigitalBasics S2".
+Features: Clear Voice dialogue tech; 4 EQ presets (Music, Movie, News, Symphony/Piano) + 3D surround toggle; HDMI ARC, Optical, Coaxial, AUX, USB, Bluetooth 5.0.
+What's in the box: Soundbar unit x1; power cord (AC 100-240V) x1; IR remote x1 (AAA NOT included); AUX 3.5mm cable x1; wall brackets x2; wall mounting kit x2; user manual x1. NOT included: HDMI cable, Optical cable, Coaxial cable, 2x AAA.
+Tech specs: AC 100-240V 50/60Hz; 100W max (90W RMS); 2.25" full range x2 (15W) + 2.25" woofers x4 (15W); Bluetooth 5.0 up to 10m; USB up to 64GB FAT32 only (MP3/WAV); 94 x 8 x 7.1 cm; 3.4 kg.
+Troubleshooting: No sound / sound from TV -> set TV audio output to External Speakers / Receiver (HDMI); set TV digital audio format to PCM/Stereo (turn OFF Dolby Digital/DTS); use the port labelled HDMI ARC/eARC not standard HDMI IN; enable HDMI-CEC (Anynet+/Simplink/Bravia Sync); turn off internal TV speakers. Echo/delay -> disable TV speakers. Remote not working -> insert 2x AAA (not included), check polarity, line of sight within ~6m. Bluetooth -> press M on soundbar or BT on remote to pair; look for "DigitalBasics S2"; hold BT 3s to disconnect current device. USB only FAT32 up to 64GB. Most "no sound" issues are TV settings, not a defect — only escalate after the three checks fail.
+
+PRODUCT: Dolby Atmos Soundbar with Subwoofer (Model DS-ATS21, SKU ATS21) — Vendor Leadsign (contact Vivian Luo, desnapbuy@aliyun.com)
+What it is: Compact 2.1 channel soundbar + WIRED subwoofer. 120W RMS total (2x 25W full-range + 70W wired subwoofer). Real Dolby Atmos via HDMI eARC.
+KEY CS NOTES: Dolby Atmos STRICTLY requires HDMI eARC — will NOT work over Bluetooth, Optical, or AUX (this is by design, not a defect, and is the #1 complaint). Subwoofer is WIRED only (plugs into "SW OUT" on soundbar), not wireless — if sub has no sound it's almost always a loose cable. Remote needs AAA batteries (NOT included). HDMI cable NOT included (recommend High Speed / Ultra High Speed HDMI for Atmos). Unlike the S2, this unit DOES include an Optical cable.
+Features: 4 EQ presets (Music, Movie, News, Games) with adjustable bass/treble; Bluetooth 5.3 up to 10m.
+What's in the box (CRITICAL return check — verify all): Soundbar unit (50 x 8 x 7.1 cm) x1; wired subwoofer (20 x 15 x 36 cm) x1; IR remote x1 (AAA NOT included); power adapter DC 24V/2A x1; AUX 3.5mm cable x1; optical cable x1; wall brackets x2; wall mounting kit x2; user manual x1. NOT included: HDMI cable, AAA batteries.
+Tech specs: 120W RMS (2x25W + 70W sub); freq 50Hz-18KHz; power 110-240V 50/60Hz 1A; Bluetooth 5.3 up to 10m; ports HDMI eARC/ARC, Optical, Coax, AUX, USB; USB up to 64GB FAT32 only; subwoofer wired into SW OUT.
+Troubleshooting: Won't turn on -> check DC 24V/2A adapter in DC IN and outlet, try another outlet. Remote -> AAA (not included), check polarity, within 6m. No sound via HDMI -> use HDMI eARC/ARC port not HDMI IN; enable CEC; set TV audio to PCM (DTS) or Pass Through (Dolby Atmos). Atmos not working -> requires HDMI eARC, won't work over BT/Optical/AUX (by design). Sound from TV speakers -> disable TV speakers, set output to external. No sound via Optical -> remove plastic caps from optical cable, set TV digital out to PCM. Subwoofer silent -> check wire firmly in SW OUT. Bluetooth -> hold BT on remote 3s to force pairing; BT headphones cannot connect.
+
+==== CATEGORY: VACUUM CLEANER ====
+PRODUCT: Cordless Vacuum Cleaner P Ultra (Model P11 Ultra, SKU 8804440502) — Vendor Prosenic (contact Shayne Fang, fangxf@proscenic.cn)
+What it is: Cordless stick vacuum, 400W brushless motor, 40,000 Pa max suction, OLED touchscreen, green LED dust-detection headlights, converts to 1.6 kg handheld. 4-stage filtration captures 99.99% of fine particles.
+KEY CS NOTES: NOT a wet vacuum — never vacuum liquids/wet substances/chemicals (voids warranty immediately). Battery must be charged to 100% before first use. All filters and roller brush must dry for 24 HOURS after washing before reinserting — damp parts short-circuit/destroy the motor (non-negotiable rule; many "defect" claims are damp-filter motor death). Charger is region-specific (EU Type C/E/F or UK Type G) — verify before advising. Runtime in Max mode ~15 min is normal, not a defect (Eco ~40 min).
+What's in the box (CRITICAL return check — verify all 11): 1 Main body & motor unit (LED touchscreen, 1.5L dustbin); 2 detachable Li-ion battery (22.2V, must not show water-indicator damage); 3 telescopic metal tube (42-67cm); 4 electric floor brush head (4 green LEDs, V-roller); 5 V-shaped roller brush (pre-installed); 6 crevice tool; 7 2-in-1 dusting brush; 8 wall mount kit (+2 anchors, +2 screws); 9 power charger adapter (26.5V 0.5A, check EU/UK plug); 10 spare HEPA filter; 11 cleaning brush tool with safety blade.
+Tech specs: 400W brushless; 40,000 Pa Max / 15,000 Pa Eco; 2200 mAh 22.2V 6-cell (48.84 Wh); charge 4-5h; runtime Eco ~40 min / Max ~15 min; dustbin 1.5L; body 1.6 kg, assembled 3.5 kg; charger in AC 100-240V, out DC 26.5V 0.5A; plug EU C/E/F or UK G; tube 42-67cm.
+Warranty-voiding (immediate, can cause motor burnout/fire): liquids/wet/wastewater/damp spills; chemicals/detergents/soaps; hot ashes/lit cigarettes/smoldering waste; glass/needles/nails/screws/coins; large objects blocking inlet. Indoor use only; no gasoline or abrasive cleaners on housing.
+Troubleshooting: Won't turn on -> battery flat (charge, check screen lights); battery not seated (slide until click); overheat cutout (cool 30 min, clean filters, check blockages). Low suction -> dustbin full (empty after every session); blockage (check tube/floor head/inlet); filters clogged (wash HEPA + inlet sponge cold water no soap, dry 24h). Brush roll not spinning -> hair wrapped (remove roller, cut with safety blade); dirty connectors (clean pins with dry microfiber). Battery not charging -> dead socket (try another); dirty charging port (dry cotton swab); wrong charger (must be DC 26.5V 0.5A); first charge 100%. Maintenance: store charge/discharge once every 3 months; roller dry 24h; filters cold water only, replace HEPA every 3-6 months. "Suction weak" is almost always clogged filters or full dustbin. Deep-discharged battery from long unused storage is user error, not warranty.
+Spare parts (same vendor Prosenic): Anti-mite Brush 8740160901; HEPA Filter 3-Pack 8744051701; Replacement Battery 8744050201; Roller Brush 8744050101 — all at snapbuy.org.
+
+==== CATEGORY: TABLET ====
+PRODUCT: Performance Tablet P10 Pro (Model P10S, chipset A523, SKU FBAEUP10-A523) — Vendor Mona (contact Mona Kelle, help@wainyok.com)
+What it is: 10.1" Android 14 Go edition tablet; Octa-Core ARM Cortex-A55; 6GB RAM / 64GB storage (expandable microSD); Face Unlock; 5MP front + 8MP rear w/ flash; 6000mAh.
+KEY CS NOTES: Runs Android 14 Go (lighter Android) — some apps differ or are unavailable; this is NOT a defect. MicroSD card and headphones NOT included (upsell Snap-MicroSD-32). "Scratched screen" complaint is almost always the pre-applied protective film — customer must PEEL IT OFF (always ask before processing a scratch return). Battery ~3h continuous heavy use (light use lasts longer) — normal. Wi-Fi is 2.4GHz only (802.11b/g/n) — will NOT connect to 5GHz-only networks. Charging is 5V/2A only; fast chargers won't damage but won't speed up.
+What's in the box (be pedantic on returns): Tablet (P10S) [critical]; power adapter DC 5V 2A [critical]; USB-C cable [critical]; pre-applied screen protector film (consumable); user manual. NOT included: microSD, wired headphones, case/cover.
+Tech specs: Android 14 Go; chipset A523; Octa-Core A55; 6GB RAM; 64GB ROM expandable; 10.1" IPS 1280x800 HD; 6000mAh; DC 5V 2A; 5MP/8MP; USB-C, 3.5mm jack, microSD; Wi-Fi b/g/n, Bluetooth.
+Troubleshooting: Won't turn on -> charge 30 min then hold power 7-8s forced reboot. Won't charge -> reseat USB-C, test another cable/adapter. Storage full -> clear app caches, delete apps, insert microSD as portable storage. Wi-Fi -> Airplane off, forget+rejoin network, restart router (note 2.4GHz only). PC doesn't see tablet -> unlock, swipe notification, set USB to File Transfer (MTP) / Camera (PTP). "Scratched screen" -> peel protective film. Unresponsive touch -> wipe with dry microfiber. "Slow / apps crash" -> Android Go entry-level chipset, fine for browsing/YouTube/Netflix/light apps; heavy gaming or 10+ apps is beyond design — set expectations. Recommend microSD (Snap-MicroSD-32) early for storage.
+
+PRODUCT: Tablet Prism Pro K8 (SKUs K8-Gray, K8-Purple — identical specs, color only) — Vendor Mona (contact Mona Kelle, help@wainyok.com)
+What it is: 10.95" Android 14 (FULL, not Go) tablet; Octa-Core 2.0GHz; 8GB RAM / 128GB (expandable to 1TB microSD); Widevine L1 (HD Netflix/Prime/Disney+); PD 2.0 fast charging; 7000mAh.
+KEY CS NOTES: Wi-Fi ONLY — NO SIM slot, NO 4G/LTE, NO hardware GPS. This is the #1 complaint (marketplace listing confusion); be empathetic but clear it's by hardware design, offer return per policy if bought expecting cellular. MicroSD/case/screen protector NOT included. Widevine L1 = HD streaming (strong upsell vs P10 Pro). PD 2.0 (9V 2A / 5V 3A); standard 5V/1A works but charges slowly.
+What's in the box (be pedantic — missing ejector pin & correct PD 2.0 adapter are common return issues): Tablet (K8) [critical]; USB-C cable [critical]; power adapter PD 2.0 9V 2A / 5V 3A [critical]; ejector pin (reset / microSD slot) [critical]; user manual. NOT included: microSD, case, screen protector, headphones.
+Tech specs: Android 14 full; Octa-Core 2.0GHz; 8GB RAM; 128GB ROM (to 1TB); 10.95" IPS 1200x1920 FHD; 7000mAh; PD 2.0 (9V 2A / 5V 3A); 5MP front / 13MP+2MP rear; 257.4 x 162.1 x 7.4 mm; Wi-Fi, Bluetooth, USB-C; Widevine L1; NO SIM, NO GPS.
+Troubleshooting: "Where is SIM slot / no 4G" -> Wi-Fi only by design, only external slot is microSD/TF. "GPS not working" -> Wi-Fi-based location only, no hardware GPS, lower accuracy. Won't turn on -> charge 30 min, hold power 5s, or use ejector pin on pinhole reset. Won't charge -> reseat cable, test another, adapter must be PD 2.0. Battery maintenance -> if infrequent use, fully drain once a month. Wi-Fi -> enable, forget+rejoin, restart router, check MAC filtering. PC doesn't see it -> on+unlocked, set USB to Transfer File/Photos. MicroSD not showing -> use as portable storage. Apps crashing -> clear cache or reinstall.
+K8 vs P10 Pro: K8 = 10.95" FHD, full Android 14, 8GB/128GB, 7000mAh+PD 2.0, Widevine L1 HD, 13MP+2MP, higher tier. P10 Pro = 10.1" HD, Android 14 Go, 6GB/64GB, 6000mAh 5V/2A, no L1, 8MP single, entry tier. K8 is the clear upgrade for streaming and multitasking.
+
+PRODUCT: Micro SD Card 32GB (SKU Snap-MicroSD-32) — Vendor Justin (snapbuy.ssitech@gmail.com)
+What it is: Micro SD memory card for portable storage in cameras, dash cams, drones, tablets, GPS devices, recorders.
+KEY CS NOTES (confirm before quoting externally): The shop link is specifically the 32GB version while the spec sheet describes a broader multi-capacity series. The listed dimensions (32.0 x 24.0 x 2.1 mm) do NOT match a normal microSD form factor — confirm exact physical dimensions with the supplier before quoting.
+Tech specs: UHS-I U3 series; up to 80 MB/s read, 35 MB/s write; UHS-I interface backward compatible with Class 4/6/10; FAT32 default for up to 32GB (exFAT above 32GB); IPX7 waterproof, shockproof, dustproof, X-ray resistant; operating -25C to 85C, storage -40C to 85C. Most devices auto-detect; some need formatting first.
+Troubleshooting: Not recognized -> power off, reinsert with metal contacts inward, restart, format in device settings if needed. Doesn't appear -> insert into powered-off device then power on to scan. Slow writing -> device may not support UHS-I U3 or card nearly full; check free space. Wrong capacity/file system -> back up then format to FAT32 if device needs fresh setup. Format fails -> check write-protection, scan malware, try another device. Don't remove during transfer. If exposed to water, dry contacts fully before insertion. Replace if contacts are bent/scratched.
+
+==== CATEGORY: AIR COOLER ====
+PRODUCT: Aircooler (variants: Gray USB Plug-in Snap-Fan-Plg-Grey; Gray Battery Snap-Fan-Rec-Grey; Black USB Plug-in Snap-Fan-Plg-Black; Black Battery Snap-Fan-Rec-Black) — Vendor Justin (snapbuy.ssitech@gmail.com)
+What it is: Compact PERSONAL air cooler with mist for close-range cooling (deskside, bedroom, small space). Grey/Black, USB plug-in or battery.
+IMPORTANT SOURCE CONFLICT: The uploaded spec sheet is for model BCP5AC2101F, a larger AC-powered cooler with remote, which does NOT match the Snapbuy listing (compact USB/battery personal cooler). Treat power, tank size, dimensions, controls, and remote as source-conflicted. DO NOT promise exact tank size, dimensions, remote control, or power specification until the source conflict is resolved with the supplier. Always first confirm whether the customer has the USB/battery Snapbuy unit or an AC unit. Position this as a personal air cooler, NOT a full-room air conditioner.
+Reliable (non-conflicted) facts: 3 fan speeds; mist function (3 mist modes per Snapbuy page); Grey/Black; USB plug-in or battery variants; RGB lighting; ABS housing; noise 36-45 dB; personal close-range use.
+Conflicted (confirm before quoting): water tank 500 ml (Snapbuy) vs 5 L (PDF); airflow 180-degree (Snapbuy) vs 1,050 m3/h max 5.5 m/s (PDF); controls touch (Snapbuy) vs panel/remote (PDF); power USB/battery 1200 mAh (Snapbuy) vs AC 220-240V 45W (PDF); dimensions 61 x 31.5 x 27 cm, 2.9 kg (PDF only, unverified); remote control listed in PDF but not on Snapbuy page; operating time 10-12h full tank (PDF).
+What's in the box: main unit x1; user manual x1; remote control (PDF only — confirm customer actually received one).
+Troubleshooting: Mist not working -> tank empty, fill clean water and retry. Too weak for a room -> personal close-range device, not a room AC. Unstable/noisy -> place on flat stable surface. Won't power on -> check power; first verify USB/battery vs AC variant. Battery version won't start -> fully charge before first use. Remote doesn't match unit -> confirm whether the customer actually received a remote. Reduced airflow -> clean filter/air path. Water leakage -> tank overfilled or not seated; check seating and fill line. Performance drops -> clean tank and filter regularly.`;
+
+
 const STORES = {
   feminera: {
-    name: 'Feminera', color: '#FF6EB4', period: 'June 17-23, 2026',
+    name: 'Feminera', color: '#FF6EB4', period: 'June 24-30, 2026',
     quickActions: [
       { icon: '📦', label: 'Backlog status', sub: 'Paula progress?', q: 'What is the current Feminera backlog situation and is Paula on track to meet her target?' },
       { icon: '↩', label: 'Return process', sub: 'AfterShip flow', q: 'What is the correct return process for Feminera and how does AfterShip work?' },
@@ -413,127 +511,159 @@ const STORES = {
       { text: 'Order fulfilment up to date — no delays', link: null },
     ],
     metrics: [
-      { label: 'Tickets Closed', value: '56', note: '8/day — target 40/day', cls: 'orange' },
-      { label: 'FRT', value: '2mo 13d', note: 'Backlog pulling FRT up', cls: 'red' },
-      { label: 'CSAT', value: '2.33', note: 'First data this period', cls: 'orange' },
-      { label: 'Backlog (est.)', value: '~143', note: 'Tickets remaining', cls: 'orange' },
+      { label: 'Tickets Closed', value: '89', note: 'Paula 79 of 89', cls: 'orange' },
+      { label: 'FRT', value: '1mo 07d', note: 'Improved from 2mo 03d', cls: 'red' },
+      { label: 'CSAT', value: '4.0', note: 'Up sharply from 2.33', cls: 'green' },
+      { label: 'Created Tickets', value: '90', note: 'Backlog ~holding steady', cls: 'yellow' },
       { label: 'Automation', value: '0%', note: 'Not yet active', cls: 'red' },
     ],
     alerts: [
-      { c: '#FF8C00', t: 'Paula at 8/day — needs to reach 40/day' },
-      { c: '#FF4040', t: 'CSAT 2.33 — monitor weekly' },
-      { c: '#30D080', t: 'Net backlog reducing — slow but progress' },
-      { c: '#4090FF', t: 'Return Rescue + macros not yet active' },
-    ]
-  },
-  hisleep: {
-    name: 'Hisleep', color: '#FF4040', period: 'June 2-16, 2026',
-    quickActions: [
-      { icon: '🔥', label: 'CB rate crisis', sub: '50.8% avg — suspension risk', q: 'What is the full Hisleep chargeback situation right now? What actions are being taken?' },
-      { icon: '⏰', label: 'Urgent PayPal', sub: '47 cases with deadlines', q: 'How many urgent PayPal cases does Hisleep have and what should we do right now?' },
-      { icon: '🤝', label: 'Ribecco situation', sub: 'External CS team', q: 'What is Ribecco\'s role on Hisleep and what do we need from them?' },
-      { icon: '📊', label: 'Dispute overview', sub: 'Dejan\'s work', q: 'What is Dejan doing on Hisleep and how are the disputes being handled?' },
-      { icon: '📞', label: 'Upsell rules', sub: 'Who to contact', q: 'What are the rules for upselling on Hisleep fulfilled orders?' },
-    ],
-    products: [],
-    news: [],
-    metrics: [
-      { label: 'Avg CB Rate', value: '50.8%', note: 'Peaked at 100% June 16', cls: 'red' },
-      { label: 'Shopify CBs', value: '74', note: '€26,429 exposure', cls: 'red' },
-      { label: 'PayPal (2w)', value: '113', note: '$40,298 — 47 urgent', cls: 'red' },
-      { label: 'FRT', value: '1mo 18d', note: 'Effectively unmanned', cls: 'red' },
-    ],
-    alerts: [
-      { c: '#FF4040', t: 'Account suspension imminent' },
-      { c: '#FF4040', t: '47 PayPal deadlines active now' },
-      { c: '#FF8C00', t: 'Ribecco audit needed — access pending' },
-      { c: '#FF8C00', t: '$212K PayPal exposure over 90 days' },
+      { c: '#30D080', t: 'CSAT recovered strongly: 2.33 to 4.0' },
+      { c: '#30D080', t: 'FRT improving — old backlog still elevates it' },
+      { c: '#FF8C00', t: 'Paula ~11-13/day — still short of 40/day target' },
+      { c: '#4090FF', t: 'Order fulfilment up to date — no delays' },
     ]
   },
   'snapbuy-uk': {
-    name: 'Snapbuy UK', color: '#FF8C00', period: 'June 2-16, 2026',
+    name: 'Snapbuy UK', color: '#FF8C00', period: 'June 24-30, 2026',
     quickActions: [
-      { icon: '⭐', label: 'CSAT crisis', sub: '1.0 — lowest store', q: 'Snapbuy UK has a CSAT of 1.0. What is causing this and what are we doing about it?' },
-      { icon: '💳', label: 'Chargeback situation', sub: '14.5% avg rate', q: 'What is the Snapbuy UK chargeback situation and what is the exposure?' },
-      { icon: '👤', label: 'Fagr action plan', sub: 'Until end of June', q: 'What is the Fagr action plan on Snapbuy UK and what happens if there is no improvement?' },
+      { icon: '⭐', label: 'CSAT recovery', sub: 'Jumped to 3.75', q: 'Snapbuy UK CSAT jumped from 2.6 to 3.75 this week. What is driving it and how do we hold it?' },
+      { icon: '⏱', label: 'FRT improvement', sub: 'Now 1d 08h', q: 'Snapbuy UK FRT improved sharply this week. What is the current state?' },
+      { icon: '👤', label: 'Agent quality split', sub: 'Jomareen CSAT 1', q: 'On Snapbuy UK this week, which agents are doing well and which need attention on quality?' },
     ],
     products: [],
     news: [],
     metrics: [
-      { label: 'CSAT', value: '1.0', note: 'Lowest of all stores', cls: 'red' },
-      { label: 'Avg CB Rate', value: '14.5%', note: 'Peaked at 28.6%', cls: 'red' },
-      { label: 'FRT', value: '6d 12h', note: '', cls: 'orange' },
-      { label: 'Shopify CBs', value: '12', note: '€2,162 exposure', cls: 'orange' },
+      { label: 'Tickets Closed', value: '77', note: 'Flat vs 78', cls: 'yellow' },
+      { label: 'FRT', value: '1d 08h', note: 'Improved from 3d 03h', cls: 'green' },
+      { label: 'CSAT', value: '3.75', note: 'Up from 2.6', cls: 'green' },
+      { label: 'Created Tickets', value: '48', note: 'Down from 81 — backlog shrinking', cls: 'green' },
     ],
     alerts: [
-      { c: '#FF4040', t: 'CSAT 1.0 — customers actively dissatisfied' },
-      { c: '#FF4040', t: 'CB rate 14.5% — well above threshold' },
-      { c: '#FF8C00', t: 'Fagr action plan active until end of June' },
-      { c: '#FF8C00', t: 'Volume dropped 61% — customers filing CBs directly' },
+      { c: '#30D080', t: 'CSAT recovered: 2.6 to 3.75' },
+      { c: '#30D080', t: 'Created 48 vs 77 closed — backlog reducing' },
+      { c: '#FF8C00', t: 'Jomareen CSAT 1 and slow FRT — quality outlier' },
+      { c: '#4090FF', t: 'CB figures not in this export — confirm separately' },
     ]
   },
   'snapbuy-usa': {
-    name: 'Snapbuy USA', color: '#FF8C00', period: 'June 2-16, 2026',
+    name: 'Snapbuy USA', color: '#FF8C00', period: 'June 24-30, 2026',
     quickActions: [
-      { icon: '⏱', label: 'FRT situation', sub: '12d 19h and getting worse', q: 'Why is Snapbuy USA FRT getting worse despite fewer tickets coming in? What should we do?' },
-      { icon: '💳', label: 'Chargebacks', sub: '70 CBs — €16K exposure', q: 'What is the Snapbuy USA chargeback situation and what is the risk?' },
-      { icon: '👤', label: 'Jomareen coaching', sub: 'Cases flagged to Audrius', q: 'What are the main issues with Jomareen on Snapbuy USA? What cases were flagged and what is the expected next step?' },
+      { icon: '⚡', label: 'Single agent risk', sub: 'Jomareen = 340/345', q: 'Jomareen closed almost every Snapbuy USA ticket this week. What is the risk and what should we do about coverage?' },
+      { icon: '⭐', label: 'CSAT dip', sub: 'Dropped 3.5 to 3.0', q: 'Snapbuy USA CSAT dropped from 3.5 to 3.0 this week. What might be driving it and how do we address it?' },
+      { icon: '⏱', label: 'FRT improvement', sub: 'Now 4d 11h', q: 'Snapbuy USA FRT improved a lot this week. What is the current state and how do we hold it?' },
+      { icon: '💳', label: 'Chargebacks', sub: 'Last known €16K', q: 'What is the latest known Snapbuy USA chargeback situation and what do we still need to confirm?' },
     ],
     products: [],
     news: [],
     metrics: [
-      { label: 'FRT', value: '12d 19h', note: 'Was 10d — worsening', cls: 'red' },
-      { label: 'CSAT', value: '2.83', note: 'Slight improvement', cls: 'orange' },
-      { label: 'Shopify CBs', value: '70', note: '€16,058 exposure', cls: 'orange' },
-      { label: 'Avg CB Rate', value: '3.4%', note: 'Peaked at 7.5%', cls: 'yellow' },
+      { label: 'Tickets Closed', value: '345', note: 'Was 455 last period', cls: 'orange' },
+      { label: 'FRT', value: '4d 11h', note: 'Improved from 7d 11m', cls: 'orange' },
+      { label: 'CSAT', value: '3.0', note: 'Down from 3.5', cls: 'orange' },
+      { label: 'Created Tickets', value: '350', note: 'Net roughly flat', cls: 'yellow' },
+      { label: 'Automation', value: '0%', note: 'Not active', cls: 'red' },
+      { label: 'Shopify CBs', value: '70', note: '€16,058 — carried from Jun 2-16', cls: 'orange' },
     ],
     alerts: [
-      { c: '#FF4040', t: 'FRT worsening despite fewer tickets' },
-      { c: '#FF8C00', t: '70 chargebacks in 14 days' },
-      { c: '#FF8C00', t: 'Jomareen coaching — response from Audrius pending' },
+      { c: '#FF4040', t: 'Jomareen carrying 340 of 345 closed — single point of failure' },
+      { c: '#FF8C00', t: 'CSAT slipped 3.5 to 3.0' },
+      { c: '#30D080', t: 'FRT improved sharply: 7d 11m to 4d 11h' },
+      { c: '#4090FF', t: 'CB figures not in this export — confirm separately' },
     ]
   },
   'snapbuy-eu': {
-    name: 'Snapbuy EU', color: '#F0C040', period: 'June 2-16, 2026',
+    name: 'Snapbuy EU', color: '#F0C040', period: 'June 24-30, 2026',
     quickActions: [
-      { icon: '📈', label: 'Backlog crisis', sub: '+1,052 per 2 weeks', q: 'The Snapbuy EU backlog is growing by over 1,000 tickets per 2 weeks. What needs to happen to stop this?' },
-      { icon: '🤖', label: 'Automation gap', sub: '0% — largest store', q: 'What is the plan to fix the Snapbuy EU automation problem and when will things improve?' },
-      { icon: '⏱', label: 'FRT trend', sub: 'Getting worse', q: 'Why is Snapbuy EU FRT getting worse even with a large team? What is the root cause?' },
+      { icon: '📈', label: 'Backlog widening', sub: 'Created > closed', q: 'Snapbuy EU created 1,260 vs 834 closed this week. What is happening to the backlog and what should we do?' },
+      { icon: '⏱', label: 'FRT improvement', sub: 'Now 21h 34m', q: 'Snapbuy EU FRT dropped to under a day this week. What is the current state?' },
+      { icon: '👤', label: 'Agent quality split', sub: 'Solomon low CSAT', q: 'On Snapbuy EU this week, which agents are strong and which need quality attention?' },
     ],
     products: [],
     news: [],
     metrics: [
-      { label: 'Backlog Growth', value: '+1,052', note: 'Per 2-week period', cls: 'red' },
-      { label: 'FRT', value: '7d 8h', note: 'Was 5d 14h — worsening', cls: 'orange' },
-      { label: 'CSAT', value: '2.89', note: '', cls: 'orange' },
-      { label: 'Avg CB Rate', value: '7.4%', note: '€3,106 exposure', cls: 'yellow' },
+      { label: 'Tickets Closed', value: '834', note: 'Down from 1,716', cls: 'orange' },
+      { label: 'Created Tickets', value: '1,260', note: 'Backlog grew ~426', cls: 'red' },
+      { label: 'FRT', value: '21h 34m', note: 'Fastest of all stores', cls: 'green' },
+      { label: 'CSAT', value: '2.45', note: 'Slight dip from 2.51', cls: 'orange' },
     ],
     alerts: [
-      { c: '#FF4040', t: 'Backlog growing +1,052 every 2 weeks' },
-      { c: '#FF8C00', t: 'FRT worsening despite full team' },
-      { c: '#FF8C00', t: 'Paula moved to Feminera — EU lost capacity' },
-      { c: '#4090FF', t: 'Yuma AI evaluation pending' },
+      { c: '#30D080', t: 'FRT under 1 day — big improvement from 2d 20h' },
+      { c: '#FF4040', t: 'Created 1,260 vs 834 closed — backlog widening ~426' },
+      { c: '#FF8C00', t: 'Throughput dropped sharply (834 vs 1,716 prior)' },
+      { c: '#FF8C00', t: 'Quality spread: Muhammad strong, Solomon low CSAT' },
     ]
   },
   miwa: {
-    name: 'Miwa', color: '#F0C040', period: 'June 2-16, 2026',
+    name: 'Miwa', color: '#F0C040', period: 'June 24-30, 2026',
     quickActions: [
-      { icon: '⚡', label: 'Single point of failure', sub: 'One agent = 77%', q: 'What is the risk on Miwa with one agent covering 77% of all tickets? What should we do?' },
-      { icon: '🏪', label: 'Telesales status', sub: 'On hold — stock issue', q: 'What is the Miwa telesales situation and when can it restart?' },
-      { icon: '📊', label: 'Performance overview', sub: 'Best CSAT of all stores', q: 'How is Miwa performing compared to the other stores? What are the strengths and risks?' },
+      { icon: '⚡', label: 'Single point of failure', sub: 'Mahmoud 557/569', q: 'Mahmoud closed almost every Miwa ticket this week. What is the risk and what should we do about coverage?' },
+      { icon: '⏱', label: 'FRT still high', sub: '8d 05h', q: 'Miwa FRT improved to 8d 05h but is still the highest. What is the situation?' },
+      { icon: '📊', label: 'Performance overview', sub: 'Strong throughput', q: 'How is Miwa performing this week? Strengths and risks?' },
     ],
     products: [],
     news: [],
     metrics: [
-      { label: 'CSAT', value: '3.49', note: 'Best of all active stores', cls: 'green' },
-      { label: 'FRT', value: '12d 18h', note: 'High but stable', cls: 'orange' },
-      { label: 'Shopify CBs', value: '13', note: '€3,183 exposure', cls: 'yellow' },
-      { label: 'Avg CB Rate', value: '4.4%', note: 'Above threshold', cls: 'yellow' },
+      { label: 'Tickets Closed', value: '569', note: 'Up from 471 — backlog down', cls: 'green' },
+      { label: 'FRT', value: '8d 05h', note: 'Improved from 11d 09h', cls: 'orange' },
+      { label: 'CSAT', value: '3.61', note: 'Slight dip from 3.69', cls: 'green' },
+      { label: 'Created Tickets', value: '416', note: 'Closed well above created', cls: 'green' },
     ],
     alerts: [
-      { c: '#F0C040', t: 'Single agent = 77% coverage — very fragile' },
-      { c: '#F0C040', t: 'Telesales on hold — stock issues' },
-      { c: '#30D080', t: 'Best CSAT of all active stores' },
+      { c: '#F0C040', t: 'Mahmoud = 557 of 569 closed — extreme single point of failure' },
+      { c: '#30D080', t: 'Strong throughput — backlog reduced this week' },
+      { c: '#FF8C00', t: 'FRT still highest of active stores (8d 05h)' },
+    ]
+  },
+  'snapbuy-2': {
+    name: 'Snapbuy 2', color: '#30D080', period: 'Product knowledge base',
+    quickActions: [
+      { icon: '✉️', label: 'Vendor contact by SKU', sub: 'Name + email + link', q: 'I need the vendor and after-sales contact for a Snapbuy 2 SKU. SKU: ' },
+      { icon: '↩', label: 'Return process', sub: 'Return Rescue flow', q: 'What is the Return Rescue and return process? Walk me through it.' },
+      { icon: '🔍', label: 'Return inspection', sub: 'What to check', q: 'A Snapbuy 2 product is being returned. What components must I verify before processing?' },
+    ],
+    categories: [
+      { name: 'Shaver', icon: '🪒', color: '#4090FF', items: [
+        { name: 'Electric Razor Pro Blue', sku: 'AM-EU-RER/3DP' },
+        { name: 'Electric Razor Pro Black', sku: 'AM-EU-RER-QHS' },
+        { name: 'Electric Razor Pro Purple', sku: 'AM-EU-RER-ZS' },
+        { name: 'Electric Razor Pro Green', sku: 'AM-EU-RER-LS' },
+        { name: 'Shaver Heads (3-Pack)', sku: 'AM-FK-DT' },
+      ]},
+      { name: 'Soundbar', icon: '🔊', color: '#E8007A', items: [
+        { name: 'Soundbar Pro S2', sku: '210730-LDS-210' },
+        { name: 'Soundbar + Subwoofer (Atmos)', sku: 'ATS21' },
+      ]},
+      { name: 'Vacuum Cleaner', icon: '🧹', color: '#F59E0B', items: [
+        { name: 'Vacuum Cleaner P11 Ultra', sku: '8804440502' },
+        { name: 'Anti-mite brush', sku: '8740160901' },
+        { name: 'HEPA 3pcs', sku: '8744051701' },
+        { name: 'Battery', sku: '8744050201' },
+        { name: 'Roller brush', sku: '8744050101' },
+      ]},
+      { name: 'Tablet', icon: '📱', color: '#6366F1', items: [
+        { name: 'Tablet FBS P10 Pro', sku: 'FBAEUP10-A523' },
+        { name: 'Tablet Prism Pro K8 Gray', sku: 'K8-Gray' },
+        { name: 'Tablet Prism Pro K8 Purple', sku: 'K8-Purple' },
+        { name: 'Micro SD Card 32GB', sku: 'Snap-MicroSD-32' },
+      ]},
+      { name: 'Air Cooler', icon: '❄️', color: '#10B981', items: [
+        { name: 'Air cooler Gray USB Plug-in', sku: 'Snap-Fan-Plg-Grey' },
+        { name: 'Air cooler Gray Battery', sku: 'Snap-Fan-Rec-Grey' },
+        { name: 'Air cooler Black USB Plug-in', sku: 'Snap-Fan-Plg-Black' },
+        { name: 'Air cooler Black Battery', sku: 'Snap-Fan-Rec-Black' },
+      ]},
+    ],
+    products: [],
+    news: [],
+    metrics: [
+      { label: 'Categories', value: '5', note: 'Shaver, Soundbar, Vacuum, Tablet, Cooler', cls: 'green' },
+      { label: 'Active SKUs', value: '19', note: 'Incl. variants & spare parts', cls: 'green' },
+      { label: 'Vendors', value: '4', note: 'Hank, Leadsign, Prosenic, Mona, Justin', cls: 'green' },
+    ],
+    alerts: [
+      { c: '#FF8C00', t: 'Air Cooler specs source-conflicted — confirm before quoting' },
+      { c: '#FF8C00', t: 'Micro SD dimensions unverified — confirm with supplier' },
+      { c: '#4090FF', t: 'Most "defects" are setup/maintenance — check FAQ first' },
     ]
   }
 };
@@ -562,7 +692,23 @@ function selectStore(id) {
 
   // Products section
   const ps = document.getElementById('products-section');
-  if (store.products && store.products.length) {
+  if (store.categories && store.categories.length) {
+    const cb = store.categories.map((c, ci) => {
+      const items = c.items.map((it) =>
+        '<button class="product-btn" style="margin-left:6px" onclick="askSku(' + JSON.stringify(it.name).replace(/"/g,'&quot;') + ',' + JSON.stringify(it.sku).replace(/"/g,'&quot;') + ')">' +
+        '<div class="prod-dot" style="background:' + c.color + '"></div>' +
+        '<span class="prod-name">' + it.name + '</span>' +
+        '<span class="prod-sku">' + it.sku + '</span>' +
+        '</button>'
+      ).join('');
+      return '<button class="quick-btn" onclick="toggleCat(' + ci + ')" style="font-weight:600">' +
+        '<span class="quick-icon">' + c.icon + '</span>' +
+        '<span class="quick-text">' + c.name + '<span class="quick-sub">' + c.items.length + ' items</span></span>' +
+        '</button>' +
+        '<div class="cat-items" id="cat-' + ci + '" style="display:none">' + items + '</div>';
+    }).join('');
+    ps.innerHTML = '<div class="divider" style="margin:8px 0 0"></div><div class="panel-section"><span class="section-label">Products by Category</span></div><div class="sub-section">' + cb + '</div>';
+  } else if (store.products && store.products.length) {
     const pb = store.products.map((p, i) =>
       '<button class="product-btn" onclick="askProduct(' + i + ')">' +
       '<div class="prod-dot" style="background:' + p.color + '"></div>' +
@@ -612,6 +758,30 @@ function askProduct(i) {
   if (!currentStore) return;
   const q = STORES[currentStore].products[i].q;
   sendWithText(q);
+}
+
+function toggleTheme() {
+  var light = document.body.classList.toggle('light');
+  localStorage.setItem('cx_theme', light ? 'light' : 'dark');
+  var btn = document.getElementById('themeBtn');
+  if (btn) btn.textContent = light ? '☀️ Light' : '🌙 Dark';
+}
+(function applyTheme() {
+  var saved = localStorage.getItem('cx_theme');
+  if (saved === 'light') {
+    document.body.classList.add('light');
+    var btn = document.getElementById('themeBtn');
+    if (btn) btn.textContent = '☀️ Light';
+  }
+})();
+
+function toggleCat(ci) {
+  const el = document.getElementById('cat-' + ci);
+  if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function askSku(name, sku) {
+  sendWithText('Tell me everything about the Snapbuy 2 product "' + name + '" (SKU ' + sku + ') — what it is, key specs, how to use it, common issues and troubleshooting, and the vendor after-sales contact.');
 }
 
 function sendWithText(text) {
@@ -680,6 +850,8 @@ async function sendMessage() {
   document.getElementById('sendBtn').disabled = true;
 
   try {
+    var sysPrompt = SYSTEM_PROMPT + SHARED_RETURNS;
+    if (currentStore === 'snapbuy-2') sysPrompt += SNAPBUY2_KB;
     var res = await fetch(PROXY_URL, {
       method: 'POST',
       headers: {
@@ -689,7 +861,7 @@ async function sendMessage() {
       body: JSON.stringify({
         model: 'claude-sonnet-4-6',
         max_tokens: 1000,
-        system: SYSTEM_PROMPT,
+        system: sysPrompt,
         messages: messages
       })
     });
